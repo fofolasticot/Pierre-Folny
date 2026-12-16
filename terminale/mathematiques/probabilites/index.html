@@ -139,6 +139,7 @@ h2.titre{margin:4px 0 0;font-size:13px;font-weight:700;text-transform:uppercase;
 .champ::placeholder{color:var(--muted);font-weight:500;font-size:16px}
 .champ.ok{border-color:var(--good);background:var(--good-soft);color:var(--good)}
 .champ.ko{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.barreFr{flex:none;width:50px;min-height:50px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .ligneRep .valider{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:0 18px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer}
 .apercu{font-size:20px;font-weight:700;min-height:0}
 .apercu:empty{display:none}
@@ -594,8 +595,8 @@ function rendreQuestion(etat){
     }).join('')+'</div>';
   }else{
     h+='<p class="aide">'+(e.entier?'Nombre entier':'Fraction ou nombre décimal'+(fini(e.rep)?'':', arrondi à 0,01'))+'</p>';
-    h+='<form class="ligneRep" id="formRep" autocomplete="off"><input id="rep" class="champ'+(etat.fait?(etat.ok?' ok':' ko'):'')+'" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ta réponse" aria-label="Ta réponse"'+(etat.fait?' disabled':'')+'>'+
-      (etat.fait?'':'<button type="submit" class="valider">Valider</button>')+'</form><div class="apercu" id="apercu"></div>';
+    h+='<form class="ligneRep" id="formRep" autocomplete="off"><input id="rep" class="champ'+(etat.fait?(etat.ok?' ok':' ko'):'')+'" type="text" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ta réponse" aria-label="Ta réponse"'+(etat.fait?' disabled':'')+'>'+
+      (etat.fait?'':'<button type="button" class="barreFr" id="btnBarre" aria-label="Trait de fraction"><svg viewBox="0 0 20 28" width="16" height="24" aria-hidden="true"><rect x="2" y="1" width="16" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="0" y="13" width="20" height="2.4" rx="1" fill="currentColor"/><rect x="2" y="18" width="16" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="submit" class="valider">Valider</button>')+'</form><div class="apercu" id="apercu"></div>';
     if(!etat.fait)h+='<button type="button" class="outil" id="btnCalc" aria-expanded="'+S.calc+'">'+(S.calc?'Fermer la calculatrice':'Calculatrice')+'</button>';
   }
   if(etat.msg)h+='<p class="retour '+(etat.ok?'ok':'ko')+'">'+etat.msg+'</p>';
@@ -668,9 +669,11 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&$('btnSuite')){suite();e.preventDefault();return;}
 });
 $('vue').addEventListener('submit',function(e){e.preventDefault();if($('rep')&&$('rep').value.trim())valider();});
+$('vue').addEventListener('pointerdown',function(e){if(e.target.closest('#btnBarre'))e.preventDefault();});
 $('vue').addEventListener('input',function(e){if(e.target.id==='rep')apercu();});
 $('vue').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
+  if(b.id==='btnBarre'){var c=$('rep');if(c&&!c.disabled&&c.value.indexOf('/')<0){var i=c.selectionStart==null?c.value.length:c.selectionStart;c.value=c.value.slice(0,i)+'/'+c.value.slice(i);c.focus();c.setSelectionRange(i+1,i+1);apercu();}return;}
   if(b.dataset.type){nouveau(b.dataset.type);return;}
   if(b.dataset.c!==undefined){valider(+b.dataset.c);return;}
   if(b.id==='btnCalc'){S.calc=!S.calc;$('zoneCalc').hidden=!S.calc;b.textContent=S.calc?'Fermer la calculatrice':'Calculatrice';b.setAttribute('aria-expanded',S.calc);montrerCalc(true);return;}
