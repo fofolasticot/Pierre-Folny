@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Problèmes guidés de probabilités, Terminale Bac Pro">
+<title>Probabilités</title>
+<meta name="claude:search" content="Application d&#39;entraînement aux probabilités pour le lycée professionnel. L&#39;élève choisit un type de problème (vocabulaire, tableau croisé, arbre pondéré, épreuves successives) et répond question par question avec un clavier numérique, avec correction détaillée et liste À revoir. Exercices guidés de mathématiques.">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#15202a; --muted:#566573; --line:#d3dae1;
+  --accent:#0d5c78; --on-accent:#ffffff; --accent-soft:#e1eef3;
+  --good:#17784a; --good-soft:#dff2e8; --bad:#b3362d; --bad-soft:#f8e2df;
+  --voile:rgba(10,16,22,.45);
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f151b; --surface:#18212a; --ink:#e7edf2; --muted:#94a3b1; --line:#2b3742;
+    --accent:#62b6d3; --on-accent:#08222c; --accent-soft:#17323d;
+    --good:#4cc38a; --good-soft:#143326; --bad:#ef8076; --bad-soft:#3a1b18;
+    --voile:rgba(0,0,0,.6); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0f151b; --surface:#18212a; --ink:#e7edf2; --muted:#94a3b1; --line:#2b3742;
+    --accent:#62b6d3; --on-accent:#08222c; --accent-soft:#17323d;
+    --good:#4cc38a; --good-soft:#143326; --bad:#ef8076; --bad-soft:#3a1b18;
+    --voile:rgba(0,0,0,.6); color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+sub{font-size:.72em;line-height:0}
+.bar{text-decoration:overline;text-decoration-thickness:1.5px}
+.f{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.app{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+  padding-top:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.barre h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;min-width:0;flex:1;text-align:center;line-height:1.2}
+.barre.ac h1{text-align:left;font-size:17px}
+.barre-actions{display:flex;gap:8px;flex:none}
+.discret{background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.discret:active{background:var(--accent-soft)}
+
+.types{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.type{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:56px;font-size:16px;font-weight:650;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.type:active{background:var(--accent-soft);border-color:var(--accent)}
+.type .nb{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.type.hasard{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.situation{margin:0;font-size:16px}
+.situation p{margin:0 0 6px}
+.situation p:last-child{margin:0}
+.fig{overflow-x:auto;display:flex;justify-content:center}
+.fig svg{display:block;max-width:100%;height:auto}
+.fig svg text{fill:currentColor;font-family:var(--ui)}
+.fig svg .br{stroke:var(--muted);stroke-width:1.5;fill:none}
+.fig svg .pb{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.fig svg .pb.inc{fill:var(--accent)}
+.fig svg .ev{font-size:17px;font-weight:700}
+.fig svg .trait{stroke:currentColor;stroke-width:1.5}
+table.croise{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.croise th,table.croise td{border:1px solid var(--line);padding:6px 7px;text-align:center}
+table.croise th{font-weight:600;font-size:13px;background:var(--accent-soft)}
+table.croise .tot{font-weight:700}
+table.croise .inc{color:var(--accent);font-weight:700}
+
+.etapes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.etapes li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;font-size:15px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.etapes li .q{min-width:0;flex:1 1 160px}
+.etapes li .r{font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto;text-align:right}
+.etapes li.ok .r{color:var(--good)}
+.etapes li.ko .r{color:var(--bad)}
+
+.question{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.question .num{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.question .q{font-size:17px;font-weight:600;margin:0}
+.question .aide{font-size:13px;color:var(--muted);margin:0}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:2px 1px;font-size:.95em}
+.fr>span{padding:0 3px;text-align:center}
+.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.sym{display:inline-block;vertical-align:-.08em;margin:0 .05em}
+.op{width:.78em;height:.9em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;display:block}
+.clavier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.choix{display:grid;gap:8px}
+.choix button{min-height:48px;padding:10px 14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+.choix button:active:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.choix button:disabled{cursor:default}
+.choix button.juste{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.choix button.faux{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.retour{margin:0;font-weight:700}
+.retour.ok{color:var(--good)}
+.retour.ko{color:var(--bad)}
+.corr{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:15px}
+.corr p{margin:0 0 4px}
+.corr p:last-child{margin:0}
+.primaire{background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:14px 24px;min-height:48px;font-size:17px;font-weight:700;cursor:pointer}
+.primaire:active{filter:brightness(.92)}
+.secondaire{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 24px;min-height:48px;font-size:16px;font-weight:650;cursor:pointer}
+
+.resultat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.resultat .n{font-size:52px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.resultat .u{font-size:16px;font-weight:600}
+.resultat .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+h2.titre{margin:4px 0 0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.revoir{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.revoir li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.revoir .q{font-weight:600}
+.revoir .lecture{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-variant-numeric:tabular-nums}
+.revoir .bonne{font-weight:700;color:var(--good)}
+.revoir .donnee{color:var(--bad);text-decoration:line-through}
+
+.voile{position:fixed;inset:0;background:var(--voile);z-index:20}
+.feuille{position:fixed;left:0;right:0;bottom:0;z-index:21;margin:0 auto;max-width:560px;max-height:88%;overflow-y:auto;background:var(--surface);color:var(--ink);
+  border-radius:16px 16px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:600px){.feuille{bottom:auto;top:50%;transform:translateY(-50%);border-radius:16px}}
+.feuille-tete{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;z-index:1}
+.feuille-tete h2{margin:0;font-size:17px;font-weight:700}
+.memo{margin:0;padding:0;list-style:none}
+.memo li{padding:10px 0;border-top:1px solid var(--line)}
+.memo .t{font-weight:700;font-size:15px;margin-bottom:2px}
+.memo .fo{font-size:16px;font-variant-numeric:tabular-nums}
+.memo .d{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.choix button{transition:background-color .12s,border-color .12s}}
+
+
+.ligneRep{display:flex;gap:8px}
+.champ{flex:1;min-width:0;min-height:50px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink)}
+.champ:focus{outline:2px solid var(--accent);outline-offset:1px}
+.champ::placeholder{color:var(--muted);font-weight:500;font-size:16px}
+.champ.ok{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.champ.ko{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.ligneRep .valider{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:0 18px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer}
+.apercu{font-size:20px;font-weight:700;min-height:0}
+.apercu:empty{display:none}
+.outil{align-self:flex-start;background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.zoneCalc{display:flex;justify-content:center}
+.nw{width:302px;height:591px;overflow:hidden;border-radius:14px}
+.nw iframe{border:0;transform:scale(.82);transform-origin:0 0;display:block}
+.zoneCalc </style>
+</head>
+<body>
+<div class="app">
+  <header class="barre">
+    <button type="button" class="discret" id="btnRetour" hidden>Problèmes</button>
+    <h1 id="titre">Probabilités</h1>
+    <div class="barre-actions"><button type="button" class="discret" id="btnMemo">Mémo</button></div>
+  </header>
+  <main id="vue" class="jeu"></main>
+  <div class="zoneCalc" id="zoneCalc" hidden></div>
+</div>
+<div class="voile" id="voile" hidden></div>
+<section class="feuille" id="feuilleMemo" role="dialog" aria-modal="true" aria-labelledby="titreMemo" hidden>
+  <div class="feuille-tete"><h2 id="titreMemo">Mémo</h2><button type="button" class="discret" data-fermer>Fermer</button></div>
+  <ul class="memo" id="memo"></ul>
+</section>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Fractions exactes ---------- */
+function pgcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){if(d===undefined)d=1;if(d<0){n=-n;d=-d;}var g=pgcd(n,d);return {n:n/g,d:d/g};}
+function D(x){return F(Math.round(x*10000),10000);}
+function add(a,b){return F(a.n*b.d+b.n*a.d,a.d*b.d);}
+function sub(a,b){return F(a.n*b.d-b.n*a.d,a.d*b.d);}
+function mul(a,b){return F(a.n*b.n,a.d*b.d);}
+function div(a,b){return F(a.n*b.d,a.d*b.n);}
+var UN=F(1);
+function comp(a){return sub(UN,a);}
+function egal(a,b){return a.n===b.n&&a.d===b.d;}
+function val(a){return a.n/a.d;}
+function chiffres(a){var d=a.d,k2=0,k5=0;while(d%2===0){d/=2;k2++;}while(d%5===0){d/=5;k5++;}return d===1?Math.max(k2,k5):-1;}
+function virgule(s){return s.replace('.',',').replace('-','−');}
+function enDec(a){var k=chiffres(a);var s=(a.n/a.d).toFixed(k);return virgule(s);}
+function enFrac(a){return a.d===1?virgule(String(a.n)):virgule(String(a.n))+'/'+a.d;}
+function arrondi(a,k){return virgule((a.n/a.d).toFixed(k===undefined?2:k));}
+function fini(a){var k=chiffres(a);return k>=0&&k<=4;}
+/* ecriture d'un resultat : decimal si l'ecriture est finie, sinon fraction et valeur approchee */
+function R(a){return fini(a)?enDec(a):enFrac(a)+' ≈ '+arrondi(a);}
+/* ecriture d'un resultat sous forme de fraction (cas denombrement) */
+function RF(n,d){var a=F(n,d);var s=n+'/'+d;if(a.d!==d)s+=' = '+enFrac(a);if(fini(a))s+=' = '+enDec(a);else s+=' ≈ '+arrondi(a);return s;}
+function pct(a){return virgule(String(Math.round(val(a)*10000)/100))+' %';}
+
+/* ---------- Hasard ---------- */
+function ent(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(t){return t[Math.floor(Math.random()*t.length)];}
+function melange(t){t=t.slice();for(var i=t.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=t[i];t[i]=t[j];t[j]=x;}return t;}
+function pas(min,max,step){/* valeur decimale tiree entre min et max par pas de step */var n=Math.round((max-min)/step);return D(min+step*ent(0,n));}
+
+/* ---------- Ecriture des evenements ---------- */
+function ev(e){return e.charAt(0)==='!'?'<span class="bar">'+e.slice(1)+'</span>':e;}
+function P(e){return 'P('+ev(e)+')';}
+function Pi(a,b){return 'P('+ev(a)+' ∩ '+ev(b)+')';}
+function Pu(a,b){return 'P('+ev(a)+' ∪ '+ev(b)+')';}
+function Pc(cond,e){return 'P<sub>'+ev(cond)+'</sub>('+ev(e)+')';}
+function neg(e){return e.charAt(0)==='!'?e.slice(1):'!'+e;}
+function f(s){return '<span class="f">'+s+'</span>';}
+/* quotient ecrit sous forme empilee */
+function Q(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+
+/* ---------- Etapes ---------- */
+/* etape numerique */
+function N(q,rep,corr,opt){opt=opt||{};return {q:q,rep:rep,corr:corr,rev:opt.rev||null,aff:opt.aff||null,entier:!!opt.entier};}
+/* etape a choix : bonne reponse en premier dans la liste */
+function C(q,bonne,fausses,corr,opt){opt=opt||{};var l=melange([bonne].concat(fausses));return {q:q,choix:l,ok:l.indexOf(bonne),corr:corr,rev:opt.rev||null};}
+
+/* ---------- Figures ---------- */
+function lettre(x,y,e){
+  var b=e.charAt(0)==='!',t=b?e.slice(1):e;
+  return '<text class="ev" x="'+x+'" y="'+(y+6)+'" text-anchor="middle">'+t+'</text>'+(b?'<line class="trait" x1="'+(x-6)+'" y1="'+(y-12)+'" x2="'+(x+6)+'" y2="'+(y-12)+'"/>':'');
+}
+/* arbre a deux niveaux. T={a:[e1,e2], b:[e1,e2] ou [[..],[..]], p1:[f,f], p2:[[f,f],[f,f]], k1:[cle,cle], k2:[[cle,cle],[cle,cle]]} */
+function arbre(T,rev){
+  function lab(p,k){return (k&&!rev[k])?'?':(T.frac?enFrac(p):enDec2(p));}
+  function cls(p,k){return (k&&!rev[k])?'pb inc':'pb';}
+  var s='<svg viewBox="0 -6 330 224" width="330" height="224" role="img" aria-label="Arbre de probabilités">';
+  var y1=[56,156],y2=[[22,90],[122,190]],x0=14,x1=132,x2=282;
+  /* etiquette d'une branche : decimal, ou fraction empilee */
+  function eti(x,y,p,k,haut){
+    var c=cls(p,k);
+    if((k&&!rev[k])||!(T.frac||!fini(p))||p.d===1)return '<text class="'+c+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+lab(p,k)+'</text>';
+    var yb=haut?y-14:y-4;
+    return '<text class="'+c+'" x="'+x+'" y="'+(yb)+'" text-anchor="middle">'+p.n+'</text><line class="trait" x1="'+(x-11)+'" y1="'+(yb+4)+'" x2="'+(x+11)+'" y2="'+(yb+4)+'"/><text class="'+c+'" x="'+x+'" y="'+(yb+19)+'" text-anchor="middle">'+p.d+'</text>';
+  }
+  for(var i=0;i<2;i++){
+    s+='<path class="br" d="M'+(x0+8)+' 106 L'+(x1-14)+' '+y1[i]+'"/>';
+    var mx=(x0+x1)/2-6,my=(106+y1[i])/2+(i===0?-10:22);
+    s+=eti(mx-(i===0?6:6),my,T.p1[i],T.k1&&T.k1[i],i===0);
+    s+=lettre(x1,y1[i],T.a[i]);
+    var bb=Array.isArray(T.b[0])?T.b[i]:T.b;
+    for(var j=0;j<2;j++){
+      s+='<path class="br" d="M'+(x1+14)+' '+y1[i]+' L'+(x2-14)+' '+y2[i][j]+'"/>';
+      var nx=(x1+x2)/2,ny=(y1[i]+y2[i][j])/2+(j===0?-9:21);
+      var k=T.k2&&T.k2[i][j];
+      s+=eti(nx,ny,T.p2[i][j],k,j===0);
+      s+=lettre(x2,y2[i][j],bb[j]);
+    }
+  }
+  return s+'</svg>';
+}
+function enDec2(a){return fini(a)?enDec(a):enFrac(a);}
+/* tableau croise. T={rl:[..],cl:[..],c:[[a,b],[c,d]], cache:{'0,1':[n,cle]} } ; cle 'l0'/'c0'/'tt' pour les totaux */
+function tableau(T,rev){
+  var c=T.c,L=[c[0][0]+c[0][1],c[1][0]+c[1][1]],K=[c[0][0]+c[1][0],c[0][1]+c[1][1]],N=L[0]+L[1];
+  function cell(id,v,cl){var h=T.cache&&T.cache[id];if(h&&!rev[h[1]])return '<td class="inc">('+h[0]+')</td>';return '<td'+(cl?' class="'+cl+'"':'')+'>'+v+'</td>';}
+  var s='<table class="croise"><tr><th></th><th>'+T.cl[0]+'</th><th>'+T.cl[1]+'</th><th class="tot">Total</th></tr>';
+  for(var i=0;i<2;i++)s+='<tr><th>'+T.rl[i]+'</th>'+cell(i+',0',c[i][0])+cell(i+',1',c[i][1])+cell('l'+i,L[i],'tot')+'</tr>';
+  s+='<tr><th class="tot">Total</th>'+cell('c0',K[0],'tot')+cell('c1',K[1],'tot')+cell('tt',N,'tot')+'</tr></table>';
+  return s;
+}
+
+/* ======================================================================
+   Generateurs de problemes. Chacun rend :
+   {sit: html de la situation, fig: function(rev) -> html, etapes: [...]}
+   ====================================================================== */
+
+var DEF={
+  alea:'Une expérience aléatoire est une expérience dont on connaît les résultats possibles, sans pouvoir prévoir lequel se produira.',
+  issue:'Une issue est un résultat possible d\'une expérience aléatoire.',
+  univers:'L\'univers Ω est l\'ensemble de toutes les issues possibles.',
+  elem:'Un événement élémentaire est formé d\'une seule issue.',
+  compose:'Un événement composé est formé de plusieurs issues.',
+  impossible:'Un événement impossible a une probabilité égale à 0.',
+  certain:'Un événement certain a une probabilité égale à 1.',
+  equi:'Lorsque toutes les issues ont la même chance de se produire, la situation est équiprobable.',
+  contraire:'L\'événement contraire de A, noté <span class="bar">A</span>, est formé de toutes les issues qui ne réalisent pas A.',
+  inter:'A ∩ B : issues qui réalisent A et B.',
+  union:'A ∪ B : issues qui réalisent A ou B (au moins l\'un des deux).'
+};
+var NOMBRES=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'];
+
+/* ---------- 1. Vocabulaire ---------- */
+function pbVocabulaire(){
+  return Math.random()<0.65?vocDe():vocUrne();
+}
+function vocDe(){
+  var n=pick([6,8,10,12]),k=ent(2,n-1),s=ent(Math.ceil(n/2)+1,n-1),et=[];
+  var sit='<p>On lance un dé équilibré à '+n+' faces numérotées de 1 à '+n+' et on note le nombre obtenu.</p>'+
+    '<p>E : « obtenir un nombre pair »<br>F : « obtenir un nombre supérieur ou égal à '+s+' »</p>';
+  et.push(Math.random()<0.5?
+    C('Cette expérience est une expérience :','aléatoire',['certaine','conditionnelle','incompatible'],DEF.alea):
+    C('Le dé est équilibré. La situation est :','équiprobable',['incompatible','impossible','conditionnelle'],DEF.equi));
+  et.push(C('Le nombre '+k+' est :','une issue',['l\'univers','un événement composé','une probabilité'],DEF.issue));
+  et.push(N('Combien d\'issues compte l\'univers Ω ?',F(n),DEF.univers+' Ici Ω = {1 ; 2 ; … ; '+n+'}, soit '+n+' issues.',{entier:true}));
+  if(Math.random()<0.5)et.push(C('L\'événement « obtenir '+k+' » est un événement :','élémentaire',['composé','impossible','certain'],DEF.elem));
+  else et.push(C('L\'événement E est un événement :','composé',['élémentaire','impossible','certain'],DEF.compose+' E est formé de '+(n/2)+' issues.'));
+  if(Math.random()<0.5)et.push(C('L\'événement « obtenir '+(n+1)+' » est un événement :','impossible',['certain','élémentaire','composé'],'Aucune face ne porte '+(n+1)+'. '+DEF.impossible));
+  else et.push(C('L\'événement « obtenir un nombre inférieur ou égal à '+n+' » est un événement :','certain',['impossible','élémentaire','incompatible'],'Toutes les issues le réalisent. '+DEF.certain));
+  et.push(N('Calculer '+P('E')+'.',F(n/2,n),'Situation équiprobable : '+P('E')+' = '+Q('nombre de cas favorables','nombre de cas possibles')+' = '+f(RF(n/2,n))+'.'));
+  et.push(C('L\'événement <span class="bar">E</span> est :','« obtenir un nombre impair »',['« obtenir un nombre pair »','« obtenir 1 »','« obtenir un nombre supérieur à '+(n/2)+' »'],DEF.contraire));
+  if(Math.random()<0.5)et.push(C('L\'événement « obtenir un nombre pair et supérieur ou égal à '+s+' » se note :','E ∩ F',['E ∪ F','<span class="bar">E</span>','P<sub>F</sub>(E)'],DEF.inter));
+  else et.push(C('L\'événement « obtenir un nombre pair ou supérieur ou égal à '+s+' » se note :','E ∪ F',['E ∩ F','<span class="bar">F</span>','P<sub>E</sub>(F)'],DEF.union));
+  return {sit:sit,etapes:et};
+}
+function vocUrne(){
+  var r,b,v;do{r=ent(2,7);b=ent(2,7);v=ent(1,5);}while(r===b||b===v||r===v);
+  var n=r+b+v,et=[];
+  var sit='<p>Une urne contient '+r+' boules rouges, '+b+' boules bleues et '+v+' boule'+(v>1?'s':'')+' verte'+(v>1?'s':'')+', indiscernables au toucher. On tire une boule au hasard et on note sa couleur.</p>'+
+    '<p>R : « tirer une boule rouge »</p>';
+  et.push(C('Cette expérience est une expérience :','aléatoire',['certaine','conditionnelle','impossible'],DEF.alea));
+  et.push(C('« Bleu » est :','une issue',['l\'univers','un événement composé','une probabilité'],DEF.issue+' Ici les issues sont les couleurs.'));
+  et.push(N('Combien d\'issues compte l\'univers Ω ?',F(3),'Ω = {rouge ; bleu ; vert}, soit 3 issues.',{entier:true}));
+  et.push(C('Les trois couleurs ont-elles la même chance d\'être obtenues ?','Non, la situation n\'est pas équiprobable',['Oui, la situation est équiprobable','Oui, car il y a trois couleurs','On ne peut pas savoir'],
+    'Il n\'y a pas le même nombre de boules de chaque couleur. '+DEF.equi));
+  et.push(N('Calculer '+P('R')+'.',F(r,n),'Chaque boule a la même chance d\'être tirée : '+P('R')+' = '+Q(r+' boules rouges',n+' boules')+' = '+f(RF(r,n))+'.'));
+  et.push(C('L\'événement <span class="bar">R</span> est :','« tirer une boule bleue ou verte »',['« tirer une boule rouge »','« tirer une boule bleue »','« tirer une boule verte »'],DEF.contraire));
+  et.push(N('Calculer '+P('!R')+'.',F(n-r,n),P('!R')+' = 1 − '+P('R')+' = 1 − '+enFrac(F(r,n))+' = '+f(enFrac(F(n-r,n)))+(fini(F(n-r,n))?' = '+enDec(F(n-r,n)):' ≈ '+arrondi(F(n-r,n)))+'.'));
+  et.push(C('L\'événement « tirer une boule jaune » est un événement :','impossible',['certain','élémentaire','contraire'],'Il n\'y a pas de boule jaune. '+DEF.impossible));
+  return {sit:sit,etapes:et};
+}
+
+/* ---------- 2. Equiprobabilite : jeu de cartes ---------- */
+function paquet(n){
+  var vals=n===32?['7','8','9','10','V','D','R','As']:['2','3','4','5','6','7','8','9','10','V','D','R','As'],c=[];
+  ['cœur','carreau','pique','trèfle'].forEach(function(co){vals.forEach(function(v){c.push({v:v,c:co});});});
+  return c;
+}
+var EVC={
+  R:{l:'R',t:'tirer un roi',f:function(c){return c.v==='R';}},
+  A:{l:'A',t:'tirer un as',f:function(c){return c.v==='As';}},
+  C:{l:'C',t:'tirer un cœur',f:function(c){return c.c==='cœur';}},
+  T:{l:'T',t:'tirer un trèfle',f:function(c){return c.c==='trèfle';}},
+  F:{l:'F',t:'tirer une figure (valet, dame ou roi)',f:function(c){return c.v==='V'||c.v==='D'||c.v==='R';}},
+  E:{l:'E',t:'tirer une carte rouge',f:function(c){return c.c==='cœur'||c.c==='carreau';}}
+};
+function pbCartes(){
+  var n=pick([32,52]),k=paquet(n),pr=pick([['R','C'],['A','R'],['F','E'],['A','T'],['F','C'],['R','E']]);
+  var X=EVC[pr[0]],Y=EVC[pr[1]];
+  var nx=k.filter(X.f).length,ny=k.filter(Y.f).length,ni=k.filter(function(c){return X.f(c)&&Y.f(c);}).length,nu=nx+ny-ni;
+  var x=X.l,y=Y.l,et=[];
+  var sit='<p>On tire une carte au hasard dans un jeu de '+n+' cartes (4 couleurs : cœur, carreau, pique, trèfle ; '+(n/4)+' cartes par couleur, '+(n===32?'du 7 à l\'as':'du 2 à l\'as')+').</p>'+
+    '<p>'+x+' : « '+X.t+' »<br>'+y+' : « '+Y.t+' »</p>';
+  et.push(N('Combien d\'issues compte l\'univers ?',F(n),'Chaque carte est une issue : '+n+' issues.',{entier:true}));
+  et.push(N('Calculer '+P(x)+'.',F(nx,n),'Situation équiprobable : '+P(x)+' = '+f(RF(nx,n))+'.'));
+  et.push(N('Calculer '+P(y)+'.',F(ny,n),P(y)+' = '+f(RF(ny,n))+'.'));
+  et.push(ni===0?
+    C('Les événements '+x+' et '+y+' sont-ils incompatibles ?','Oui, ils ne peuvent pas se réaliser ensemble',['Non, ils peuvent se réaliser ensemble','Oui, car '+P(x)+' = '+P(y),'Non, car '+P(x)+' ≠ 0'],'Aucune carte ne réalise '+x+' et '+y+' à la fois : '+Pi(x,y)+' = 0.'):
+    C('Les événements '+x+' et '+y+' sont-ils incompatibles ?','Non, ils peuvent se réaliser ensemble',['Oui, ils ne peuvent pas se réaliser ensemble','Oui, car '+P(x)+' ≠ '+P(y),'On ne peut pas savoir'],ni+' carte'+(ni>1?'s réalisent':' réalise')+' '+x+' et '+y+' à la fois, donc '+Pi(x,y)+' ≠ 0.'));
+  et.push(N('Calculer '+Pi(x,y)+'.',F(ni,n),ni===0?'Les événements sont incompatibles : '+Pi(x,y)+' = 0.':ni+' carte'+(ni>1?'s':'')+' sur '+n+' : '+Pi(x,y)+' = '+f(RF(ni,n))+'.'));
+  et.push(N('Calculer '+Pu(x,y)+'.',F(nu,n),Pu(x,y)+' = '+P(x)+' + '+P(y)+' − '+Pi(x,y)+' = '+nx+'/'+n+' + '+ny+'/'+n+' − '+ni+'/'+n+' = '+f(RF(nu,n))+'.'));
+  et.push(N('Calculer '+P('!'+x)+'.',F(n-nx,n),P('!'+x)+' = 1 − '+P(x)+' = 1 − '+nx+'/'+n+' = '+f(RF(n-nx,n))+'.'));
+  et.push(N('On sait que la carte tirée réalise '+y+'. Calculer '+Pc(y,x)+'.',F(ni,ny),Pc(y,x)+' = '+Q(Pi(x,y),P(y))+' = '+ni+'/'+ny+(ni?' = '+f(R(F(ni,ny))):'')+'. Parmi les '+ny+' cartes qui réalisent '+y+', '+ni+' réalise'+(ni>1?'nt':'')+' '+x+'.'));
+  return {sit:sit,etapes:et};
+}
+
+/* ---------- 3. Formules : contraire, union, conditionnelle, independance ---------- */
+var CTXF=[
+  {intro:'Dans un institut, on choisit une cliente au hasard.',a:'la cliente a pris une épilation',b:'la cliente a pris un soin du visage',ni:'la cliente n\'a pris ni épilation ni soin du visage'},
+  {intro:'Dans un salon de coiffure, on choisit une cliente au hasard.',a:'la cliente a fait une coloration',b:'la cliente a acheté un produit',ni:'la cliente n\'a fait ni coloration ni achat'},
+  {intro:'On choisit au hasard un élève d\'un établissement.',a:'l\'élève est majeur',b:'l\'élève est externe',ni:'l\'élève n\'est ni majeur ni externe'},
+  {intro:'On choisit au hasard un candidat d\'un concours de maquillage.',a:'le candidat utilise du fond de teint',b:'le candidat utilise du contouring',ni:'le candidat n\'utilise ni fond de teint ni contouring'}
+];
+function pbFormules(){
+  var c=pick(CTXF),a,b,i,ind=Math.random()<0.5;
+  for(var t=0;t<200;t++){
+    if(ind){a=pas(0.2,0.8,0.1);b=pas(0.2,0.8,0.1);i=mul(a,b);}
+    else{a=pas(0.2,0.7,0.05);b=pas(0.2,0.7,0.05);i=pas(0.05,0.5,0.05);}
+    if(val(i)<Math.min(val(a),val(b))&&val(add(a,b))-val(i)<=0.95&&(ind||!egal(i,mul(a,b))))break;
+  }
+  var u=sub(add(a,b),i),et=[];
+  var sit='<p>'+c.intro+'</p><p>A : « '+c.a+' »<br>B : « '+c.b+' »</p><p>On sait que '+f(P('A')+' = '+enDec(a))+', '+f(P('B')+' = '+enDec(b))+' et '+f(Pi('A','B')+' = '+enDec(i))+'.</p>';
+  et.push(N('Calculer '+P('!A')+'.',comp(a),P('!A')+' = 1 − '+P('A')+' = 1 − '+enDec(a)+' = '+f(R(comp(a)))+'.'));
+  et.push(C('Les événements A et B sont-ils incompatibles ?','Non, car '+Pi('A','B')+' ≠ 0',['Oui, car '+Pi('A','B')+' ≠ 0','Oui, car '+P('A')+' ≠ '+P('B'),'Non, car '+Pu('A','B')+' ≠ 1'],'Deux événements sont incompatibles lorsqu\'ils ne peuvent pas se réaliser ensemble, c\'est-à-dire '+Pi('A','B')+' = 0. Ici '+Pi('A','B')+' = '+enDec(i)+'.'));
+  et.push(N('Calculer '+Pu('A','B')+'.',u,Pu('A','B')+' = '+P('A')+' + '+P('B')+' − '+Pi('A','B')+' = '+enDec(a)+' + '+enDec(b)+' − '+enDec(i)+' = '+f(R(u))+'.'));
+  et.push(N('Quelle est la probabilité que '+c.ni+' ?',comp(u),'C\'est l\'événement contraire de A ∪ B : 1 − '+Pu('A','B')+' = 1 − '+enDec(u)+' = '+f(R(comp(u)))+'.'));
+  et.push(C(Pc('B','A')+' se lit :','probabilité de A sachant B',['probabilité de B sachant A','probabilité de A et B','probabilité de A ou B'],Pc('B','A')+' est la probabilité que A se réalise lorsque B est réalisé.'));
+  et.push(N('Calculer '+Pc('B','A')+'.',div(i,b),Pc('B','A')+' = '+Q(Pi('A','B'),P('B'))+' = '+enDec(i)+' / '+enDec(b)+' = '+f(R(div(i,b)))+'.'));
+  var ab=mul(a,b);
+  et.push(ind?
+    C('Les événements A et B sont-ils indépendants ?','Oui, car '+P('A')+' × '+P('B')+' = '+Pi('A','B'),['Non, car '+P('A')+' × '+P('B')+' ≠ '+Pi('A','B'),'Non, car '+Pi('A','B')+' ≠ 0','Oui, car '+Pi('A','B')+' ≠ 0'],P('A')+' × '+P('B')+' = '+enDec(a)+' × '+enDec(b)+' = '+enDec(ab)+' = '+Pi('A','B')+'. A et B sont indépendants.'):
+    C('Les événements A et B sont-ils indépendants ?','Non, car '+P('A')+' × '+P('B')+' ≠ '+Pi('A','B'),['Oui, car '+P('A')+' × '+P('B')+' = '+Pi('A','B'),'Oui, car '+Pi('A','B')+' ≠ 0','Non, car '+Pi('A','B')+' ≠ 0'],P('A')+' × '+P('B')+' = '+enDec(a)+' × '+enDec(b)+' = '+enDec(ab)+' ≠ '+enDec(i)+'. A et B ne sont pas indépendants.'));
+  return {sit:sit,etapes:et};
+}
+
+/* ---------- 4. Tableau croise ---------- */
+var CTXT=[
+  {intro:'Une enquête porte sur N clientes d\'un institut. On choisit une cliente au hasard.',A:'J',At:'la cliente a moins de 30 ans',B:'V',Bt:'la cliente est venue pour un soin du visage',
+   rl:['Moins de 30 ans','30 ans ou plus'],cl:['Soin du visage','Soin du corps'],parmi:'On choisit une cliente parmi celles de moins de 30 ans.',qB:'qu\'elle soit venue pour un soin du visage'},
+  {intro:'Un institut a reçu N clientes. Chacune a choisi la formule Découverte ou la formule Premium, avec ou sans l\'option massage. On choisit une cliente au hasard.',A:'D',At:'la cliente a choisi la formule Découverte',B:'M',Bt:'la cliente a pris l\'option massage',
+   rl:['Découverte','Premium'],cl:['Avec massage','Sans massage'],parmi:'On choisit une cliente parmi celles qui ont choisi la formule Découverte.',qB:'qu\'elle ait pris l\'option massage'},
+  {intro:'Une entreprise a contrôlé N flacons fabriqués dans deux ateliers X et Y. On choisit un flacon au hasard.',A:'X',At:'le flacon provient de l\'atelier X',B:'N',Bt:'le flacon est non conforme',
+   rl:['Atelier X','Atelier Y'],cl:['Non conforme','Conforme'],parmi:'On choisit un flacon parmi ceux de l\'atelier X.',qB:'qu\'il soit non conforme',petit:true},
+  {intro:'Un établissement compte N élèves en CAP ou en BP. On choisit un élève au hasard.',A:'C',At:'l\'élève est en CAP',B:'E',Bt:'l\'élève a de l\'expérience en salon',
+   rl:['CAP','BP'],cl:['Expérience en salon','Sans expérience'],parmi:'On choisit un élève parmi ceux de CAP.',qB:'qu\'il ait de l\'expérience en salon'},
+  {intro:'Un club de sport compte N adhérents. On choisit un adhérent au hasard.',A:'F',At:'l\'adhérent est une femme',B:'S',Bt:'l\'adhérent pratique la natation',
+   rl:['Femme','Homme'],cl:['Natation','Autre sport'],parmi:'On choisit un adhérent parmi les femmes.',qB:'qu\'elle pratique la natation'}
+];
+function cellules(N,petit){
+  var a,b,c,d;
+  do{
+    if(petit){a=ent(2,Math.round(N*0.12));c=ent(2,Math.round(N*0.12));b=ent(Math.round(N*0.2),Math.round(N*0.6));}
+    else{a=ent(Math.round(N*0.08),Math.round(N*0.4));b=ent(Math.round(N*0.08),Math.round(N*0.4));c=ent(Math.round(N*0.08),Math.round(N*0.4));}
+    d=N-a-b-c;
+  }while(d<3||a===b||a===c);
+  return [[a,b],[c,d]];
+}
+function pbTableau(){
+  var x=pick(CTXT),N=pick([40,50,80,100,120,150,200]),c=cellules(N,x.petit);
+  var L=[c[0][0]+c[0][1],c[1][0]+c[1][1]],K=[c[0][0]+c[1][0],c[0][1]+c[1][1]];
+  var i=ent(0,1),j=ent(0,1),A=x.A,B=x.B;
+  var cache={};cache[i+','+j]=[1,'c1'];cache['c'+(1-j)]=[2,'c2'];
+  var T={rl:x.rl,cl:x.cl,c:c,cache:cache};
+  var sit='<p>'+x.intro.replace('N',N)+'</p><p>'+A+' : « '+x.At+' »<br>'+B+' : « '+x.Bt+' »</p>';
+  var et=[];
+  et.push(N_('Quel nombre va dans la case (1) ?',F(c[i][j]),'Ligne « '+x.rl[i]+' » : '+L[i]+' − '+c[i][1-j]+' = '+f(String(c[i][j]))+'.',{entier:true,rev:'c1'}));
+  et.push(N_('Quel nombre va dans la case (2) ?',F(K[1-j]),'Colonne « '+x.cl[1-j]+' » : '+c[0][1-j]+' + '+c[1][1-j]+' = '+f(String(K[1-j]))+'. On vérifie : '+K[0]+' + '+K[1]+' = '+N+'.',{entier:true,rev:'c2'}));
+  et.push(N_('Calculer '+P(A)+'.',F(L[0],N),P(A)+' = '+L[0]+' / '+N+' = '+f(R(F(L[0],N)))+'.'));
+  et.push(N_('Calculer '+P(B)+'.',F(K[0],N),P(B)+' = '+K[0]+' / '+N+' = '+f(R(F(K[0],N)))+'.'));
+  et.push(N_('Calculer '+Pi(A,B)+'.',F(c[0][0],N),'Case « '+x.rl[0]+' » et « '+x.cl[0]+' » : '+Pi(A,B)+' = '+c[0][0]+' / '+N+' = '+f(R(F(c[0][0],N)))+'.'));
+  var u=L[0]+K[0]-c[0][0];
+  et.push(N_('Calculer '+Pu(A,B)+'.',F(u,N),Pu(A,B)+' = '+P(A)+' + '+P(B)+' − '+Pi(A,B)+' = '+L[0]+'/'+N+' + '+K[0]+'/'+N+' − '+c[0][0]+'/'+N+' = '+u+'/'+N+' = '+f(R(F(u,N)))+'.'));
+  et.push(C(x.parmi+' La probabilité '+x.qB+' se note :',Pc(A,B),[Pc(B,A),Pi(A,B),P(B)],'On se place parmi les individus qui réalisent '+A+' : c\'est la probabilité de '+B+' sachant '+A+', notée '+Pc(A,B)+'.'));
+  et.push(N_('Calculer '+Pc(A,B)+'.',F(c[0][0],L[0]),Pc(A,B)+' = '+Q(Pi(A,B),P(A))+' = '+c[0][0]+' / '+L[0]+' = '+f(R(F(c[0][0],L[0])))+'.'));
+  et.push(N_('Calculer '+Pc(B,A)+'.',F(c[0][0],K[0]),Pc(B,A)+' = '+Q(Pi(A,B),P(B))+' = '+c[0][0]+' / '+K[0]+' = '+f(R(F(c[0][0],K[0])))+'.'));
+  return {sit:sit,fig:function(rev){return tableau(T,rev);},etapes:et};
+}
+var N_=N;
+
+/* ---------- 5. Arbre pondere ---------- */
+var CTXA=[
+  {a:['C','V'],b:['H','!H'],ev:'C : « le colis est livré en camionnette »<br>V : « le colis est livré à vélo »<br>H : « le colis arrive à l\'heure »',
+   txt:function(p,q1,q2){return 'Une entreprise livre ses colis en camionnette ou à vélo. '+pct(p)+' des colis sont livrés en camionnette. '+pct(q1)+' des colis livrés en camionnette arrivent à l\'heure, contre '+pct(q2)+' des colis livrés à vélo. On choisit un colis au hasard.';},
+   p:[0.3,0.8,0.1],q1:[0.6,0.95,0.05],q2:[0.6,0.95,0.05]},
+  {a:['A','B'],b:['D','!D'],ev:'A : « la pièce provient de la machine A »<br>B : « la pièce provient de la machine B »<br>D : « la pièce est défectueuse »',
+   txt:function(p,q1,q2){return 'Deux machines A et B fabriquent des pinces à ongles. La machine A fabrique '+pct(p)+' des pièces. '+pct(q1)+' des pièces de la machine A sont défectueuses, contre '+pct(q2)+' des pièces de la machine B. On choisit une pièce au hasard.';},
+   p:[0.5,0.8,0.1],q1:[0.02,0.06,0.01],q2:[0.03,0.09,0.01]},
+  {a:['F','!F'],b:['R','!R'],ev:'F : « la cliente est fidèle »<br>R : « la cliente recommande le salon »',
+   txt:function(p,q1,q2){return 'Dans un salon, '+pct(p)+' des clientes sont fidèles. Parmi les clientes fidèles, '+pct(q1)+' recommandent le salon. Parmi les autres clientes, '+pct(q2)+' le recommandent. On choisit une cliente au hasard.';},
+   p:[0.4,0.7,0.1],q1:[0.6,0.9,0.1],q2:[0.2,0.5,0.1]},
+  {a:['V','!V'],b:['G','!G'],ev:'V : « l\'employé est vacciné »<br>G : « l\'employé a eu la grippe »',
+   txt:function(p,q1,q2){return 'Dans une entreprise, '+pct(p)+' des employés sont vaccinés contre la grippe. Parmi les employés vaccinés, '+pct(q1)+' ont eu la grippe. Parmi les non vaccinés, '+pct(q2)+' ont eu la grippe. On choisit un employé au hasard.';},
+   p:[0.2,0.6,0.1],q1:[0.02,0.05,0.01],q2:[0.15,0.3,0.05]},
+  {a:['S','!S'],b:['M','!M'],ev:'S : « la cliente choisit le soin du visage »<br>M : « la cliente prend un massage »',
+   txt:function(p,q1,q2){return 'Une esthéticienne propose un soin du visage et un massage. '+pct(p)+' des clientes choisissent le soin du visage. Parmi elles, '+pct(q1)+' prennent aussi un massage. Parmi les autres clientes, '+pct(q2)+' prennent un massage. On choisit une cliente au hasard.';},
+   p:[0.4,0.7,0.1],q1:[0.2,0.5,0.1],q2:[0.4,0.7,0.1]}
+];
+function pbArbre(){
+  var x=pick(CTXA),p=pas(x.p[0],x.p[1],x.p[2]),q1=pas(x.q1[0],x.q1[1],x.q1[2]),q2=pas(x.q2[0],x.q2[1],x.q2[2]);
+  var a0=x.a[0],a1=x.a[1],b=x.b[0],nb=x.b[1];
+  var T={a:x.a,b:x.b,p1:[p,comp(p)],p2:[[q1,comp(q1)],[q2,comp(q2)]],k1:[null,'k1'],k2:[[null,'k2'],[null,'k3']]};
+  var i0=mul(p,q1),i1=mul(comp(p),q2),tot=add(i0,i1),et=[];
+  var sit='<p>'+x.txt(p,q1,q2)+'</p><p>'+x.ev+'</p>';
+  et.push(N_('Calculer '+P(a1)+'.',comp(p),'La somme des probabilités des branches issues d\'un même nœud vaut 1 : '+P(a1)+' = 1 − '+enDec(p)+' = '+f(R(comp(p)))+'.',{rev:'k1'}));
+  et.push(N_('Calculer '+Pc(a0,nb)+'.',comp(q1),Pc(a0,nb)+' = 1 − '+Pc(a0,b)+' = 1 − '+enDec(q1)+' = '+f(R(comp(q1)))+'.',{rev:'k2'}));
+  et.push(N_('Calculer '+Pc(a1,nb)+'.',comp(q2),Pc(a1,nb)+' = 1 − '+Pc(a1,b)+' = 1 − '+enDec(q2)+' = '+f(R(comp(q2)))+'.',{rev:'k3'}));
+  et.push(C('Sur la branche qui va de '+ev(a0)+' à '+ev(b)+', la probabilité '+enDec(q1)+' est :',Pc(a0,b),[Pi(a0,b),P(b),Pc(b,a0)],'Sur les branches du deuxième niveau, on écrit des probabilités conditionnelles : '+Pc(a0,b)+' = '+enDec(q1)+'.'));
+  et.push(N_('Calculer '+Pi(a0,b)+'.',i0,'La probabilité d\'un chemin est le produit des probabilités de ses branches : '+Pi(a0,b)+' = '+P(a0)+' × '+Pc(a0,b)+' = '+enDec(p)+' × '+enDec(q1)+' = '+f(R(i0))+'.'));
+  et.push(N_('Calculer '+Pi(a1,b)+'.',i1,Pi(a1,b)+' = '+P(a1)+' × '+Pc(a1,b)+' = '+enDec(comp(p))+' × '+enDec(q2)+' = '+f(R(i1))+'.'));
+  et.push(C('Pour calculer '+P(b)+', on utilise :','la formule des probabilités totales',['la formule de l\'événement contraire','la probabilité d\'un seul chemin','la formule '+Pu(a0,b)],'L\'événement '+ev(b)+' est réalisé par deux chemins. On additionne leurs probabilités : c\'est la formule des probabilités totales.'));
+  et.push(N_('Calculer '+P(b)+'.',tot,P(b)+' = '+Pi(a0,b)+' + '+Pi(a1,b)+' = '+enDec(i0)+' + '+enDec(i1)+' = '+f(R(tot))+'.'));
+  et.push(N_('Calculer '+Pc(b,a0)+'.',div(i0,tot),Pc(b,a0)+' = '+Q(Pi(a0,b),P(b))+' = '+enDec(i0)+' / '+enDec(tot)+' = '+f(R(div(i0,tot)))+'.'));
+  return {sit:sit,fig:function(rev){return arbre(T,rev);},etapes:et};
+}
+
+/* ---------- 6. Du tableau a l'arbre ---------- */
+function pbTabArbre(){
+  var x=pick(CTXT.filter(function(c){return !c.petit;})),N=pick([100,200,300,500]),p,q1,q2,c;
+  do{p=pas(0.2,0.8,0.1);q1=pas(0.1,0.9,0.1);q2=pas(0.1,0.9,0.1);}while(egal(q1,q2));
+  var l0=Math.round(val(p)*N),a=Math.round(val(q1)*l0),cc=Math.round(val(q2)*(N-l0));
+  c=[[a,l0-a],[cc,N-l0-cc]];
+  var A=x.A,B=x.B,L=[l0,N-l0],K0=a+cc;
+  var T={a:[A,'!'+A],b:[B,'!'+B],p1:[F(l0,N),F(L[1],N)],p2:[[F(a,l0),F(l0-a,l0)],[F(cc,L[1]),F(L[1]-cc,L[1])]],k1:['k1','k1'],k2:[['k2','k2'],['k3','k3']]};
+  var Tt={rl:x.rl,cl:x.cl,c:c};
+  var i0=F(a,N),i1=F(cc,N),et=[];
+  var sit='<p>'+x.intro.replace('N',N)+'</p><p>'+A+' : « '+x.At+' »<br>'+B+' : « '+x.Bt+' »</p>';
+  et.push(N_('Calculer '+P(A)+', à écrire sur la première branche.',F(l0,N),P(A)+' = '+l0+' / '+N+' = '+f(R(F(l0,N)))+'. Sur l\'autre branche : '+P('!'+A)+' = 1 − '+enDec(F(l0,N))+' = '+enDec(F(L[1],N))+'.',{rev:'k1'}));
+  et.push(N_('Calculer '+Pc(A,B)+'.',F(a,l0),'Parmi les '+l0+' individus qui réalisent '+A+', '+a+' réalisent '+B+' : '+Pc(A,B)+' = '+a+' / '+l0+' = '+f(R(F(a,l0)))+'. Et '+Pc(A,'!'+B)+' = '+enDec(F(l0-a,l0))+'.',{rev:'k2'}));
+  et.push(N_('Calculer '+Pc('!'+A,B)+'.',F(cc,L[1]),'Parmi les '+L[1]+' individus qui ne réalisent pas '+A+', '+cc+' réalisent '+B+' : '+Pc('!'+A,B)+' = '+cc+' / '+L[1]+' = '+f(R(F(cc,L[1])))+'. Et '+Pc('!'+A,'!'+B)+' = '+enDec(F(L[1]-cc,L[1]))+'.',{rev:'k3'}));
+  et.push(N_('À l\'aide de l\'arbre, calculer '+Pi(A,B)+'.',i0,Pi(A,B)+' = '+P(A)+' × '+Pc(A,B)+' = '+enDec(F(l0,N))+' × '+enDec(F(a,l0))+' = '+f(R(i0))+'. Avec le tableau : '+a+' / '+N+' = '+enDec(i0)+'.'));
+  et.push(N_('À l\'aide de l\'arbre, calculer '+Pi('!'+A,B)+'.',i1,Pi('!'+A,B)+' = '+P('!'+A)+' × '+Pc('!'+A,B)+' = '+enDec(F(L[1],N))+' × '+enDec(F(cc,L[1]))+' = '+f(R(i1))+'.'));
+  et.push(N_('En déduire '+P(B)+'.',F(K0,N),'Formule des probabilités totales : '+P(B)+' = '+Pi(A,B)+' + '+Pi('!'+A,B)+' = '+enDec(i0)+' + '+enDec(i1)+' = '+f(R(F(K0,N)))+'. Avec le tableau : '+K0+' / '+N+' = '+enDec(F(K0,N))+'.'));
+  return {sit:sit,fig:function(rev){return tableau(Tt,rev)+'</div><div class="fig">'+arbre(T,rev);},etapes:et};
+}
+
+/* ---------- 7. Epreuves successives ---------- */
+function pbSucc(){return Math.random()<0.6?succUrne():succTests();}
+function succUrne(){
+  var r=ent(2,6),b=ent(2,6),n=r+b,remise=Math.random()<0.5;
+  var r2=remise?F(r,n):F(r-1,n-1),b2=remise?F(b,n):F(b,n-1),r3=remise?F(r,n):F(r,n-1),b3=remise?F(b,n):F(b-1,n-1);
+  function FR(x,y){return {n:x,d:y};}
+  var T={a:['R','B'],b:['R','B'],p1:[FR(r,n),FR(b,n)],p2:remise?[[FR(r,n),FR(b,n)],[FR(r,n),FR(b,n)]]:[[FR(r-1,n-1),FR(b,n-1)],[FR(r,n-1),FR(b-1,n-1)]],k1:['k1','k1'],k2:[['k2','k2'],['k2','k2']],frac:true};
+  var rr=mul(F(r,n),r2),bb=mul(F(b,n),b3),et=[];
+  var sit='<p>Une urne contient '+r+' boules rouges et '+b+' boules bleues. On tire une boule au hasard, '+(remise?'on la remet dans l\'urne':'on ne la remet pas dans l\'urne')+', puis on tire une deuxième boule.</p>'+
+    '<p>R : « la boule tirée est rouge »<br>B : « la boule tirée est bleue »</p>';
+  et.push(N_('Au premier tirage, calculer '+P('R')+'.',F(r,n),r+' boules rouges sur '+n+' : '+P('R')+' = '+f(RF(r,n))+'. Et '+P('B')+' = '+enFrac(F(b,n))+'.',{rev:'k1'}));
+  et.push(remise?
+    C('Les deux tirages sont-ils indépendants ?','Oui, la boule est remise : l\'urne ne change pas',['Non, la boule est remise : l\'urne change','Non, car on tire deux boules','Oui, car il y a deux couleurs'],'Avec remise, l\'urne contient toujours '+r+' rouges et '+b+' bleues : le deuxième tirage ne dépend pas du premier.'):
+    C('Les deux tirages sont-ils indépendants ?','Non, la boule n\'est pas remise : l\'urne change',['Oui, la boule n\'est pas remise : l\'urne ne change pas','Oui, car on tire deux boules','Non, car il y a deux couleurs'],'Sans remise, il reste '+(n-1)+' boules après le premier tirage : le deuxième tirage dépend du premier.'));
+  et.push(N_('La première boule est rouge. Calculer la probabilité que la deuxième soit rouge.',r2,remise?'L\'urne n\'a pas changé : '+r+' rouges sur '+n+', soit '+f(RF(r,n))+'.':'Il reste '+(r-1)+' rouges sur '+(n-1)+' boules : '+f(RF(r-1,n-1))+'.',{rev:'k2'}));
+  et.push(N_('Calculer la probabilité d\'obtenir deux boules rouges.',rr,'Produit des probabilités du chemin R puis R : '+enFrac(F(r,n))+' × '+enFrac(r2)+' = '+f(R(rr))+'.'));
+  et.push(N_('Calculer la probabilité d\'obtenir deux boules de la même couleur.',add(rr,bb),'Deux chemins : R puis R, et B puis B. '+enFrac(F(r,n))+' × '+enFrac(r2)+' + '+enFrac(F(b,n))+' × '+enFrac(b3)+' = '+enFrac(rr)+' + '+enFrac(bb)+' = '+f(R(add(rr,bb)))+'.'));
+  et.push(N_('Calculer la probabilité d\'obtenir au moins une boule bleue.',comp(rr),'« Au moins une bleue » est l\'événement contraire de « deux rouges » : 1 − '+enFrac(rr)+' = '+f(R(comp(rr)))+'.'));
+  return {sit:sit,fig:function(rev){return arbre(T,rev);},etapes:et};
+}
+function succTests(){
+  var p=pick([D(0.05),D(0.1),D(0.15),D(0.2),D(0.25),D(0.3)]),q=comp(p);
+  var T={a:['A','!A'],b:['B','!B'],p1:[p,q],p2:[[p,q],[p,q]],k1:[null,'k1'],k2:[['k2','k2'],['k2','k2']]};
+  var et=[];
+  var sit='<p>Une esthéticienne teste deux produits sur une cliente. Pour chaque produit, la probabilité d\'une réaction allergique est '+enDec(p)+'. Les deux tests sont indépendants.</p>'+
+    '<p>A : « réaction au premier produit »<br>B : « réaction au deuxième produit »</p>';
+  et.push(N_('Calculer '+P('!A')+'.',q,P('!A')+' = 1 − '+enDec(p)+' = '+f(R(q))+'.',{rev:'k1'}));
+  et.push(C('Les tests sont indépendants. Combien vaut '+Pc('A','B')+' ?',enDec(p)+', comme '+P('B'),['0,5','1 − '+enDec(p)+' = '+enDec(q),'On ne peut pas savoir'],'A et B sont indépendants : le résultat du premier test ne change pas la probabilité du second. '+Pc('A','B')+' = '+P('B')+' = '+enDec(p)+'.',{rev:'k2'}));
+  et.push(N_('Calculer '+Pi('A','B')+'.',mul(p,p),'A et B indépendants : '+Pi('A','B')+' = '+P('A')+' × '+P('B')+' = '+enDec(p)+' × '+enDec(p)+' = '+f(R(mul(p,p)))+'.'));
+  et.push(N_('Calculer la probabilité de n\'avoir aucune réaction.',mul(q,q),'Chemin '+ev('!A')+' puis '+ev('!B')+' : '+enDec(q)+' × '+enDec(q)+' = '+f(R(mul(q,q)))+'.'));
+  et.push(N_('Calculer la probabilité d\'avoir au moins une réaction.',comp(mul(q,q)),'C\'est l\'événement contraire de « aucune réaction » : 1 − '+enDec(mul(q,q))+' = '+f(R(comp(mul(q,q))))+'.'));
+  et.push(N_('Calculer la probabilité d\'avoir exactement une réaction.',mul(F(2),mul(p,q)),'Deux chemins : A puis '+ev('!B')+', et '+ev('!A')+' puis B. '+enDec(p)+' × '+enDec(q)+' + '+enDec(q)+' × '+enDec(p)+' = '+f(R(mul(F(2),mul(p,q))))+'.'));
+  return {sit:sit,fig:function(rev){return arbre(T,rev);},etapes:et};
+}
+
+/* ======================================================================
+   Interface
+   ====================================================================== */
+var TYPES=[
+  {id:'voc',t:'Vocabulaire',g:pbVocabulaire},
+  {id:'cartes',t:'Équiprobabilité',g:pbCartes},
+  {id:'form',t:'Contraire, union, sachant que',g:pbFormules},
+  {id:'tab',t:'Tableau croisé',g:pbTableau},
+  {id:'arbre',t:'Arbre pondéré',g:pbArbre},
+  {id:'tabarbre',t:'Du tableau à l\'arbre',g:pbTabArbre},
+  {id:'succ',t:'Épreuves successives',g:pbSucc}
+];
+function $(id){return document.getElementById(id);}
+var S={type:null,hasard:false,pb:null,k:0,rev:{},essai:0,fini:false,res:[],calc:false,derniere:''};
+
+/* lecture d'une reponse tapee : fraction exacte et nombre de decimales */
+function lireRep(s){
+  s=s.replace(/\s/g,'').replace(/,/g,'.');
+  function nb(t){if(!/^\d+(\.\d+)?$/.test(t)&&!/^\.\d+$/.test(t))return null;var k=(t.split('.')[1]||'').length;return {f:F(Math.round(parseFloat(t)*Math.pow(10,k)),Math.pow(10,k)),k:k};}
+  if(s.indexOf('/')>=0){var p=s.split('/');if(p.length!==2)return null;var a=nb(p[0]),b=nb(p[1]);if(!a||!b||b.f.n===0)return null;return {f:div(a.f,b.f),k:-1};}
+  return nb(s);
+}
+function juste(lu,rep){
+  if(lu.f.n*rep.d===rep.n*lu.f.d)return true;
+  if(!fini(rep)&&lu.k>=2)return Math.abs(val(lu.f)-val(rep))<=0.5*Math.pow(10,-lu.k)+1e-9;
+  return false;
+}
+/* espace insecable avant ? : ; ! % */
+var SVGI='<svg class="op" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 14V7.5a4.5 4.5 0 0 1 9 0V14"/></svg>';
+var SVGU='<svg class="op" viewBox="0 0 14 16" aria-hidden="true"><path d="M2.5 2v6.5a4.5 4.5 0 0 0 9 0V2"/></svg>';
+function esp(h){
+  return h.replace(/(\d+(?:,\d+)?) ?\/ ?(\d+(?:,\d+)?)/g,function(m,a,b){return Q(a,b);})
+    .replace(/∩/g,'<span class="sym" aria-label="inter">'+SVGI+'</span>').replace(/∪/g,'<span class="sym" aria-label="union">'+SVGU+'</span>')
+    .replace(/ ([?:;!%»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+}
+function ecrit(s){return s.replace(/\./g,',');}
+
+/* ---------- Accueil ---------- */
+function accueil(){
+  S.pb=null;montrerCalc(false);
+  $('titre').textContent='Probabilités';$('btnRetour').hidden=true;document.querySelector('.barre').classList.add('ac');
+  $('vue').innerHTML='<ul class="types">'+TYPES.map(function(t){return '<li><button type="button" class="type" data-type="'+t.id+'">'+t.t+'</button></li>';}).join('')+
+    '<li><button type="button" class="type hasard" data-type="hasard">Au hasard</button></li></ul>';
+  window.scrollTo(0,0);
+}
+
+/* ---------- Probleme ---------- */
+function nouveau(id){
+  S.hasard=id==='hasard';
+  var t=S.hasard?pick(TYPES.filter(function(x){return !S.type||x.id!==S.type.id;})):TYPES.filter(function(x){return x.id===id;})[0];
+  S.type=t;S.pb=t.g();S.k=0;S.rev={};vider();S.essai=0;S.fini=false;S.res=[];
+  $('titre').textContent=t.t;$('btnRetour').hidden=false;document.querySelector('.barre').classList.remove('ac');
+  rendre();window.scrollTo(0,0);
+}
+function figure(){return S.pb.fig?'<div class="fig">'+S.pb.fig(S.rev)+'</div>':'';}
+function rendre(){
+  var pb=S.pb,h='<section class="carte"><div class="situation">'+pb.sit+'</div>'+figure()+'</section>';
+  h+='<ol class="etapes">'+S.res.map(function(r,i){
+    var e=pb.etapes[i];
+    return '<li class="'+(r.juste?'ok':'ko')+'"><span class="q">'+(i+1)+'. '+e.q+'</span><span class="r">'+r.aff+'</span></li>';
+  }).join('')+'</ol>';
+  if(S.k<pb.etapes.length)h+='<section class="question" id="question"></section>';
+  else{h+=bilan();montrerCalc(false);}
+  $('vue').innerHTML=esp(h);
+  if(S.k<pb.etapes.length)rendreQuestion();
+}
+function rendreQuestion(etat){
+  var e=S.pb.etapes[S.k],q=$('question'),h='<span class="num">Question '+(S.k+1)+' sur '+S.pb.etapes.length+'</span><p class="q">'+e.q+'</p>';
+  etat=etat||{};
+  if(e.choix){
+    h+='<div class="choix">'+e.choix.map(function(c,i){
+      var cl=etat.fait?(i===e.ok?'juste':(i===etat.pris?'faux':'')):'';
+      return '<button type="button" data-c="'+i+'"'+(cl?' class="'+cl+'"':'')+(etat.fait?' disabled':'')+'>'+c+'</button>';
+    }).join('')+'</div>';
+  }else{
+    h+='<p class="aide">'+(e.entier?'Nombre entier':'Fraction ou nombre décimal'+(fini(e.rep)?'':', arrondi à 0,01'))+'</p>';
+    h+='<form class="ligneRep" id="formRep" autocomplete="off"><input id="rep" class="champ'+(etat.fait?(etat.ok?' ok':' ko'):'')+'" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ta réponse" aria-label="Ta réponse"'+(etat.fait?' disabled':'')+'>'+
+      (etat.fait?'':'<button type="submit" class="valider">Valider</button>')+'</form><div class="apercu" id="apercu"></div>';
+    if(!etat.fait)h+='<button type="button" class="outil" id="btnCalc" aria-expanded="'+S.calc+'">'+(S.calc?'Fermer la calculatrice':'Calculatrice')+'</button>';
+  }
+  if(etat.msg)h+='<p class="retour '+(etat.ok?'ok':'ko')+'">'+etat.msg+'</p>';
+  if(etat.fait){
+    h+='<div class="corr">'+(e.choix?'':'<p>Réponse : <b class="f">'+R(e.rep)+'</b></p>')+'<p>'+e.corr+'</p></div>';
+    h+='<button type="button" class="primaire" id="btnSuite">'+(S.k+1<S.pb.etapes.length?'Question suivante':'Voir le bilan')+'</button>';
+  }
+  q.innerHTML=esp(h);
+  montrerCalc(!e.choix&&!etat.fait);
+  if(!e.choix){
+    var c=$('rep');c.value=etat.fait?S.derniere:'';apercu();
+    if(!etat.fait&&window.matchMedia&&matchMedia('(pointer:fine)').matches)c.focus({preventScroll:true});
+  }
+}
+/* Simulateur officiel NumWorks (code d'integration fourni par numworks.com/simulator/embed/how-to/).
+   Un seul exemplaire, deplace d'une question a l'autre : l'historique des calculs est conserve. */
+var NW=false;
+function montrerCalc(possible){
+  var z=$('zoneCalc'),voir=!!(possible&&S.calc&&S.pb);
+  if(voir&&!NW){
+    NW=true;
+    z.innerHTML='<div class="nw"><iframe src="https://www.numworks.com/simulator/embed/" width="368px" height="720px" title="Calculatrice NumWorks"></iframe></div>';
+    var sc=document.createElement('script');sc.src='https://www.numworks.com/simulator/embed.js';document.body.appendChild(sc);
+  }
+  z.hidden=!voir;
+}
+/* apercu de la reponse : fraction ecrite en quotient */
+function apercu(){var c=$('rep'),a=$('apercu');if(!c||!a)return;var v=c.value.trim();a.innerHTML=v.indexOf('/')>=0?esp(ecrit(v.replace(/\s/g,''))):'';}
+function valider(pris){
+  var e=S.pb.etapes[S.k],ok,aff;
+  if(e.choix){ok=pris===e.ok;aff=ok?e.choix[e.ok]:e.choix[pris];}
+  else{
+    var brut=$('rep').value.replace(/\s/g,''),lu=brut?lireRep(brut):null;
+    if(!lu){rendreQuestion({msg:'Écris un nombre ou une fraction, par exemple 0,25 ou 3/8.',ok:false});return;}
+    ok=juste(lu,e.rep);aff=ecrit(brut);S.derniere=ecrit(brut);
+  }
+  if(!ok&&S.essai===0&&!e.choix){S.essai=1;rendreQuestion({msg:'Ce n\'est pas ça. Essaie encore.',ok:false});return;}
+  S.res[S.k]={ok:ok&&S.essai===0,juste:ok,aff:ok?aff:(e.choix?e.choix[e.ok]:R(e.rep)),donnee:aff};
+  if(e.rev)S.rev[e.rev]=true;
+  var figs=document.querySelectorAll('.carte .fig');
+  if(S.pb.fig&&figs.length){var tmp=document.createElement('div');tmp.innerHTML=figure();figs.forEach(function(x){x.remove();});var cartes=document.querySelector('.carte');Array.prototype.slice.call(tmp.children).forEach(function(c){cartes.appendChild(c);});}
+  rendreQuestion({fait:true,ok:ok,pris:pris,msg:ok?(S.essai?'Juste au deuxième essai.':'Juste.'):'Faux.'});
+}
+function suite(){
+  var e=S.pb.etapes[S.k],r=S.res[S.k];
+  S.k++;S.essai=0;
+  rendre();
+  var l=document.querySelectorAll('.etapes li');
+  var cible=$('question')||document.querySelector('.resultat');
+  if(cible)cible.scrollIntoView({block:'nearest'});
+}
+function bilan(){
+  var pb=S.pb,n=S.res.filter(function(r){return r.ok;}).length,tot=pb.etapes.length;
+  var h='<section class="resultat"><span class="n">'+n+'\u2009/\u2009'+tot+'</span><span class="u">'+(n>1?'réponses justes':'réponse juste')+' du premier coup</span>'+
+    '<div class="actions"><button type="button" class="primaire" id="btnNouveau">Nouveau problème</button><button type="button" class="secondaire" id="btnAccueil">Autre type</button></div></section>';
+  var err=S.res.map(function(r,i){return {r:r,e:pb.etapes[i],i:i};}).filter(function(x){return !x.r.ok;});
+  if(err.length){
+    h+='<h2 class="titre">À revoir</h2><ul class="revoir">'+err.map(function(x){
+      return '<li><span class="q">'+(x.i+1)+'. '+x.e.q+'</span><div class="lecture"><span class="bonne">'+(x.e.choix?x.e.choix[x.e.ok]:R(x.e.rep))+'</span>'+(x.r.juste?'<span class="legende">trouvé au deuxième essai</span>':'<span class="donnee">'+x.r.donnee+'</span>')+'</div><div class="corr"><p>'+x.e.corr+'</p></div></li>';
+    }).join('')+'</ul>';
+  }
+  return h;
+}
+
+/* ---------- Clavier ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){fermer();return;}
+  if(feuilleOuverte||!S.pb)return;
+  if(e.target&&e.target.id==='rep')return;
+  if(e.key==='Enter'&&$('btnSuite')){suite();e.preventDefault();return;}
+});
+$('vue').addEventListener('submit',function(e){e.preventDefault();if($('rep')&&$('rep').value.trim())valider();});
+$('vue').addEventListener('input',function(e){if(e.target.id==='rep')apercu();});
+$('vue').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.type){nouveau(b.dataset.type);return;}
+  if(b.dataset.c!==undefined){valider(+b.dataset.c);return;}
+  if(b.id==='btnCalc'){S.calc=!S.calc;$('zoneCalc').hidden=!S.calc;b.textContent=S.calc?'Fermer la calculatrice':'Calculatrice';b.setAttribute('aria-expanded',S.calc);montrerCalc(true);return;}
+  if(b.id==='btnSuite')suite();
+  else if(b.id==='btnNouveau')nouveau(S.hasard?'hasard':S.type.id);
+  else if(b.id==='btnAccueil')accueil();
+});
+$('btnRetour').addEventListener('click',accueil);
+
+/* ---------- Memo ---------- */
+var MEMO=[
+  ['Vocabulaire','Issue : résultat possible. Univers Ω : ensemble des issues. Événement : ensemble d\'issues (élémentaire si une seule issue, composé sinon).'],
+  ['Probabilité','0 ≤ P(A) ≤ 1','Impossible : P(A) = 0. Certain : P(A) = 1.'],
+  ['Équiprobabilité','P(E) = '+Q('nombre de cas favorables','nombre de cas possibles')],
+  ['Événement contraire',P('!A')+' = 1 − '+P('A')],
+  ['Intersection et union','A ∩ B : A et B. A ∪ B : A ou B (au moins l\'un des deux).'],
+  ['Probabilité de l\'union',Pu('A','B')+' = '+P('A')+' + '+P('B')+' − '+Pi('A','B'),'A et B incompatibles : '+Pi('A','B')+' = 0, donc '+Pu('A','B')+' = '+P('A')+' + '+P('B')+'.'],
+  ['Probabilité conditionnelle',Pc('B','A')+' = '+Q(Pi('A','B'),P('B')),'Probabilité de A sachant B, avec '+P('B')+' ≠ 0. Donc '+Pi('A','B')+' = '+P('B')+' × '+Pc('B','A')+'.'],
+  ['Arbre pondéré','Somme des branches issues d\'un même nœud = 1','Probabilité d\'un chemin = produit des probabilités de ses branches. Au deuxième niveau, on écrit des probabilités conditionnelles.'],
+  ['Probabilités totales',P('B')+' = '+Pi('A','B')+' + '+Pi('!A','B'),'On additionne les probabilités des chemins qui mènent à B.'],
+  ['Indépendance','A et B indépendants : '+Pi('A','B')+' = '+P('A')+' × '+P('B')]
+];
+function rendreMemo(){
+  $('memo').innerHTML=MEMO.map(function(m){
+    var une=m.length===2&&m[0]==='Vocabulaire';
+    return esp( '<li><div class="t">'+m[0]+'</div>'+(une?'<div class="d">'+m[1]+'</div>':'<div class="fo">'+m[1]+'</div>'+(m[2]?'<div class="d">'+m[2]+'</div>':''))+'</li>');
+  }).join('');
+}
+var feuilleOuverte=null,retourFocus=null;
+function ouvrir(id){retourFocus=document.activeElement;feuilleOuverte=$(id);feuilleOuverte.hidden=false;$('voile').hidden=false;feuilleOuverte.scrollTop=0;feuilleOuverte.querySelector('[data-fermer]').focus();}
+function fermer(){if(!feuilleOuverte)return;feuilleOuverte.hidden=true;$('voile').hidden=true;feuilleOuverte=null;if(retourFocus&&retourFocus.focus)retourFocus.focus();}
+$('btnMemo').addEventListener('click',function(){ouvrir('feuilleMemo');});
+$('voile').addEventListener('click',fermer);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-fermer]'))fermer();});
+
+/* Controle des calculs (mise au point) */
+window.__controle=function(n){
+  var pb=[];n=n||300;
+  TYPES.forEach(function(t){for(var i=0;i<n;i++){try{var p=t.g();
+    if(p.fig)p.fig({});
+    p.etapes.forEach(function(e,k){
+      if(e.choix){if(e.ok<0||e.choix.length!==4)pb.push(t.id+' '+k+' choix');var u={};e.choix.forEach(function(c){if(u[c])pb.push(t.id+' '+k+' doublon '+c);u[c]=1;});}
+      else{var v=val(e.rep);if(!(v>=0)||(!e.entier&&v>1)||isNaN(v))pb.push(t.id+' '+k+' valeur '+v+' '+e.q);
+        var s=fini(e.rep)?enDec(e.rep):enFrac(e.rep);var lu=lireRep(s);if(!lu||!juste(lu,e.rep))pb.push(t.id+' '+k+' relecture '+s);}
+      if(/undefined|NaN/.test(e.q+e.corr+(e.choix||[]).join('')))pb.push(t.id+' '+k+' texte '+e.q);
+    });
+    if(/undefined|NaN/.test(p.sit+(p.fig?p.fig({}):'')))pb.push(t.id+' situation');
+  }catch(x){pb.push(t.id+' erreur '+x.message);}}});
+  return pb;
+};
+
+accueil();
+rendreMemo();
+})();
+</script>
+</body>
+</html>
