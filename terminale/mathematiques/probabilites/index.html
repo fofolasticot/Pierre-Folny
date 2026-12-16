@@ -146,7 +146,8 @@ h2.titre{margin:4px 0 0;font-size:13px;font-weight:700;text-transform:uppercase;
 .zoneCalc{display:flex;justify-content:center}
 .nw{width:302px;height:591px;overflow:hidden;border-radius:14px}
 .nw iframe{border:0;transform:scale(.82);transform-origin:0 0;display:block}
-.zoneCalc </style>
+.zoneCalc[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="app">
@@ -567,7 +568,7 @@ function accueil(){
 function nouveau(id){
   S.hasard=id==='hasard';
   var t=S.hasard?pick(TYPES.filter(function(x){return !S.type||x.id!==S.type.id;})):TYPES.filter(function(x){return x.id===id;})[0];
-  S.type=t;S.pb=t.g();S.k=0;S.rev={};vider();S.essai=0;S.fini=false;S.res=[];
+  S.type=t;S.pb=t.g();S.k=0;S.rev={};S.essai=0;S.fini=false;S.res=[];
   $('titre').textContent=t.t;$('btnRetour').hidden=false;document.querySelector('.barre').classList.remove('ac');
   rendre();window.scrollTo(0,0);
 }
